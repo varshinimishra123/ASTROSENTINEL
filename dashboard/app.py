@@ -125,11 +125,13 @@ def get_shap_explainer(_model, _train_scaled):
     loader = SMAPMSLDataLoader()
     train_loader_inference = loader.create_sliding_windows(_train_scaled, shuffle=False)
     background_list = []
+    total_samples = 0
     for batch in train_loader_inference:
         background_list.append(batch[0])
-        if len(background_list) >= 100:
+        total_samples += batch[0].size(0)
+        if total_samples >= 100:
             break
-    background_windows = torch.stack(background_list[:100])
+    background_windows = torch.cat(background_list, dim=0)[:100]
     return TelemetrySHAPExplainer(_model, background_windows)
 
 def get_sensor_names(num_features):
@@ -340,7 +342,7 @@ def main():
     with tab1:
         st.markdown("### Telemetry Stream Monitor")
         fig_telemetry = plot_telemetry_stream(time_slice, raw_slice, flag_slice)
-        st.plotly_chart(fig_telemetry, use_container_width=True)
+        st.plotly_chart(fig_telemetry, width="stretch")
         
         st.markdown("### Ensemble Anomaly Score vs Dynamic Threshold")
         # Extract scores slice
@@ -352,7 +354,7 @@ def main():
                 thresholds_slice[idx_t] = test_thresholds[t - window_size + 1]
                 
         fig_scores = plot_anomaly_scores(time_slice, scores_slice, thresholds_slice, flag_slice)
-        st.plotly_chart(fig_scores, use_container_width=True)
+        st.plotly_chart(fig_scores, width="stretch")
         
     # TAB 2: Module 2 Failure Forecasting & Trend Analysis
     with tab2:
@@ -366,7 +368,7 @@ def main():
             warn_thresh=warn_override,
             crit_thresh=crit_override
         )
-        st.plotly_chart(fig_forecast, use_container_width=True)
+        st.plotly_chart(fig_forecast, width="stretch")
         st.info("The prediction engine uses a Temporal Convolutional Network (TCN) to project the future failure trajectory of the anomaly score based on past score lookback history.")
         
     # TAB 3: Root Cause Explanation (SHAP Sensor Contributions)
@@ -392,10 +394,10 @@ def main():
                 
                 # Plot
                 fig_shap = plot_shap_contributions(df_ranked['sensor'].tolist(), df_ranked['contribution_pct'].tolist())
-                st.plotly_chart(fig_shap, use_container_width=True)
+                st.plotly_chart(fig_shap, width="stretch")
                 
                 st.markdown("#### Diagnostic Summary Table:")
-                st.dataframe(df_ranked, use_container_width=True)
+                st.dataframe(df_ranked, width="stretch")
         else:
             st.info("Click the 'Run Diagnostic Explanation' button above to explain the system state at the current time step.")
             
@@ -417,7 +419,7 @@ def main():
                     return ['background-color: rgba(245, 158, 11, 0.2)'] * len(row)
                 return [''] * len(row)
                 
-            st.dataframe(alert_logs_df.style.apply(highlight_severity, axis=1), use_container_width=True)
+            st.dataframe(alert_logs_df.style.apply(highlight_severity, axis=1), width="stretch")
         else:
             st.success("No alerts recorded. Subsystem baseline is healthy.")
             
