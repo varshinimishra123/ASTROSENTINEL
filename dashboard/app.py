@@ -221,6 +221,7 @@ def main():
         scores_df = pd.read_csv(scores_csv)
         test_S_final = scores_df['smoothed_score'].to_numpy()
         test_thresholds = scores_df['threshold'].to_numpy()
+        test_flags = scores_df['anomaly_flag'].to_numpy()
     else:
         # Fallback: compute scores in real-time if scores file is missing
         st.info("Re-calculating ensemble scores...")
@@ -229,6 +230,7 @@ def main():
         test_results = ensemble.compute_ensemble_score(test_loader, alpha=0.7)
         test_S_final = test_results['smoothed_score']
         test_thresholds = test_results['threshold']
+        test_flags = test_results['anomaly_flag']
         
     # Slider navigation playback (start at index 200 to ensure full lookback)
     st.sidebar.markdown("### Playback Navigation")
