@@ -1,0 +1,26 @@
+paths:
+  raw_data_dir: "data/raw"
+  processed_dir: "data/processed"
+  models_dir: "models"
+
+windowing:
+  window_size: 100
+  stride: 1
+
+module1:
+  latent_dim: 32
+  batch_size: 64
+  epochs: 20
+  lr: 0.001
+  ensemble_alpha: 0.7
+
+module2:
+  lookback_history: 100
+  forecast_horizon: 50
+  tcn_channels: [32, 64, 128]
+  epochs: 25
+  lr: 0.001
+
+alerts:
+  warn_threshold: 0.45
+  critical_threshold: 0.70
